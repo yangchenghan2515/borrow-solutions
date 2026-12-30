@@ -19,7 +19,7 @@ stdout：每个机制类判定行一行「括号读成：问句 → 候选」，
     多处用「；」分开，标签后面要有内容；「不够」的项写「整项无合格行」，不另套标签。
  4. 机制类判定行行末要有括号，工程类不写括号。括号在行末、全角括号配对；括号里按「；」分条，每条恰好一个 ← 或 →；
     每条要么是「问：」开头的问句，要么是候选的四种写法之一（见「读法」），都不是的报错；
-    「比过」里的名字要是同一问句下的候选，不能空着；「不够」的项没有合格行，括号里不写 ←。
+    「比过」里的名字要是同一问句下的候选，不能空着；「不够」的项没有合格行，括号里不写 ←；「够」的项至少有一个 ←、[冲突] 或 [设定不同]。
  5. 已判「够」的项：同一问句下任意两个候选，只要有一方没把对方列进「比过」，这一对就要在同一句 [候选未比] 里都出现；
     写成「→ [候选未比]」的候选，名字要出现在某一句 [候选未比] 缺口里（同组只有它一个候选时也查）；
     「不够」的项不写「→ [候选未比]」。
@@ -46,7 +46,9 @@ from itertools import combinations
 TAGS = ("[候选未比]", "[设定不同]", "[冲突]", "[未解决]")
 VERDICT = re.compile(r"^(W\d+)((?:（第 3 步后）)?)：\s*(不够|够)(?=[（；，。]|\s*$)")
 # 去掉列表符号、加粗、空格，冒号换成全角后就是判定行的行：格式写错了，不能当普通行跳过
-NEAR = re.compile(r"^[\s>*+\-#\d.]*(W\d+)\s*\**\s*(?:[（(]\s*第\s*[3三]\s*步[^）)]*[）)])?\s*\**\s*[:：]\s*\**\s*(?:不够|够)")
+NEAR = re.compile(r"^[\s>*+\-#\d.]*(W\d+)\s*\**\s*(?:[（(](?!\s*(?:机制类|工程类)\s*[）)])[^）)]*[）)])?\s*\**\s*[:：]\s*\**\s*(?:不够|够)")
+# 「## 结论」「## 已知缺口」里会写「W1（都试过）：够，……」这类说明，括号里不是「第 3 步」的不当判定行
+NOTE_LINE = re.compile(r"^[\s>*+\-#\d.]*W\d+\s*\**\s*[（(](?!\s*第?\s*[3三]\s*步)")
 NONE_ROW = "整项无合格行"
 UNCMP = "[候选未比]"
 Q = "问："
@@ -202,6 +204,10 @@ def check_line(line, mech, cands_of, err, out):
         err(m)
     out("括号读成：" + "；".join(f"「{q or '括号开头，没有问句'}」" + (f"候选 {'、'.join(n for n, _, _ in c)}" if c else "无候选")
                             for q, c in groups if q or c))
+    # [冲突]、[设定不同] 说的就是合格行，所以箭头指着它们、缺口里也写了时，不要求 ←
+    has_row = "←" in bracket or any(t in gap and re.search("→\\s*" + re.escape(t), bracket) for t in ("[冲突]", "[设定不同]"))
+    if verdict == "够" and not has_row and not bad:
+        err("判了「够」，括号里却没有一行合格的做法：写明是哪一行（「← <行>」）；没有就判「不够」")
     if verdict == "不够" and "←" in bracket and not bad:
         err(f"「不够」表示没有合格行，括号里却写了「← <行>」：有合格行就判「够」；没有，问句和候选都写「→ {NONE_ROW}」或问句写「→ <标签>」")
     if bad:   # 有一条写错，分组就不可信：先改写法，不接着报配对，免得照着补进假缺口
@@ -253,7 +259,7 @@ def main(argv=None):
         print(f"读不了报告：{e}", file=sys.stderr)
         return 2
     problems, keys, card, fence, verdicts = [], {}, {}, False, []
-    heads, cands_of, in_card, has_card = set(), {}, False, False
+    heads, cands_of, in_card, has_card, in_prose = set(), {}, False, False, False
     for no, line in enumerate(lines, 1):
         if line.startswith(("```", "~~~")):
             fence = not fence
@@ -263,6 +269,7 @@ def main(argv=None):
         if re.match(r"#{1,2}\s", line):
             in_card = re.match(r"##\s*问题卡", line) is not None
             has_card |= in_card
+            in_prose = re.match(r"##\s*(?:结论|已知缺口)", line) is not None
         kinds = list(CARD_KIND.finditer(line)) if in_card else []
         for i, km in enumerate(kinds):   # 问题卡写的「W<n>（机制类）」：W 项全集和类型
             w, kind = f"W{km.group(1)}", km.group(2)
@@ -280,7 +287,7 @@ def main(argv=None):
             heads.add(head.group(1))
         m = VERDICT.match(line)
         if not m:
-            near = NEAR.match(line)
+            near = None if in_prose and NOTE_LINE.match(line) else NEAR.match(line)
             if near:
                 w = near.group(1)
                 problems.append(f"{a.report}:{no}: {w}: 像判定行，行首格式不对：行首直接写「{w}：够」或「{w}：不够」"

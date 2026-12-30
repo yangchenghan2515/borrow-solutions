@@ -102,9 +102,10 @@ def test_directory_and_word_boundary_exit_2():
         fs = files(tmp)
         r = run([str(SCRIPT), "gc", fs[0], tmp])
         assert r.returncode == 2 and "是目录" in r.stderr and r.stdout == "", r
-        for regex in (r"\bgc\b", r"gc\B", r"\<gc", r"gc\>", r"\ygc"):
+        for regex in (r"\bgc\b", r"gc\B", r"\<gc", r"gc\>", r"\ygc", r"gc\s", r"\d+", r"\w+gc"):
             r = run([str(SCRIPT), regex, *fs])
             assert r.returncode == 2 and "词边界" in r.stderr, (regex, r)
+        assert run([str(SCRIPT), r"gc\.|触发|\(gc", *fs]).returncode == 0   # 反斜杠加标点照常
 
 
 def test_missing_file_is_loud():

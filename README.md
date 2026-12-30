@@ -133,7 +133,8 @@ a register, in your experiment log. Working files of the paper search (about 100
 project's `tmp/` folder; if git does not ignore it yet, a line is added to `.gitignore`. It does not commit anything
 to git.
 
-It also keeps looking when every approach it found is one that you have already tried. If your own notes already answer
+If every approach in your notes is one that you have already tried, it still looks for new ones: papers for mechanism
+questions, code and docs for engineering questions. It does this once per run. If nothing new turns up, the report says so. If your own notes already answer
 everything, it stops there and costs nothing in search fees.
 
 ## When to use something else
@@ -174,7 +175,8 @@ Start a new Claude Code session inside your project. Type `/borrow-approach` wit
 - "How do others design the control group for this kind of experiment?"
 - "Sum up where we are stuck, then look for solutions."
 
-Add "just run it" if you do not want to confirm the problem card first.
+Add "just run it" if you do not want to confirm the problem card first. It still stops when the OpenAlex budget for the
+day is used up, or when paper-snowball says to stop and tell you.
 
 > [!TIP]
 > Typing `/borrow-approach` is the reliable way to start it. In an early test, 3 of 4 matching sentences did not load the
