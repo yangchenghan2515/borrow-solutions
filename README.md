@@ -16,6 +16,12 @@ experiment log, writes down the problem and what you have already tried, searche
 then code and docs on the web. You get one table: approach, source, what it requires, how easily you can borrow it,
 and how much of the source was read.
 
+> [!IMPORTANT]
+> **Install three skills together.** [paper-snowball](https://github.com/yangchenghan2515/paper-snowball-no-s2) finds
+> the papers, and [paper-reading](https://github.com/Kingslayer-bot/paper-reading-skill) reads them in full. With this
+> skill alone, you can only search the notes you already have, and code and docs on the web. The commands are in
+> [Quick start](#quick-start).
+
 > [!NOTE]
 > `SKILL.md`, the script messages and the reports are written in Chinese. You can ask in English, but the report
 > keeps its Chinese headings and labels, because the format checker looks for them.

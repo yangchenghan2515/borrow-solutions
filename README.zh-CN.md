@@ -12,6 +12,9 @@
 
 这个仓库里是 `borrow-approach`，一个 Claude Code skill（命令是 `/borrow-approach`）。在项目里问一句「别人怎么解决这个问题」，它会先读你的计划和实验日志，写清问题是什么、你已经试过什么；然后先查你自己的笔记，再查论文，最后上网查代码和文档。你拿到的是一张表：做法、出处、前提、可借用程度，以及原文读了多少。
 
+> [!IMPORTANT]
+> **需要一起装三个 skill。** 找论文靠 [paper-snowball](https://github.com/yangchenghan2515/paper-snowball-no-s2)，读全文靠 [paper-reading](https://github.com/Kingslayer-bot/paper-reading-skill)。只装这一个，就只能查你已有的笔记和网上的代码、文档。安装命令见[快速上手](#快速上手)。
+
 > [!NOTE]
 > `SKILL.md`、脚本提示和报告都是中文。可以用英文提问，但报告的标题和标签仍是中文，因为格式检查脚本按中文识别。
 
