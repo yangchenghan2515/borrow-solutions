@@ -1,0 +1,14 @@
+borrow-solutions (the borrow-approach skill)
+Copyright 2026 yangchenghan2515
+https://github.com/yangchenghan2515/borrow-solutions
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It works with two other skills, which are not included here. Each keeps its
+own license:
+- paper-snowball (https://github.com/yangchenghan2515/paper-snowball-no-s2),
+  Apache License 2.0
+- paper-reading by Kingslayer-bot
+  (https://github.com/Kingslayer-bot/paper-reading-skill), MIT License
+
+Not affiliated with Anthropic, OpenAlex, Exa or the authors of paper-reading.
